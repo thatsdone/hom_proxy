@@ -141,6 +141,8 @@ if __name__ == "__main__":
     parser.add_argument('--mqtt_version', type=int, default=5)
     parser.add_argument('--mqtt_host', default=None)
     parser.add_argument('--mqtt_port', type=int, default=1883)
+    parser.add_argument('--mqtt_user', default=None)
+    parser.add_argument('--mqtt_pass', default=None)
     parser.add_argument('--topic', default=None)
     parser.add_argument('--qos', type=int, default=1)
     parser.add_argument('--timeout', type=int, default=60)
@@ -203,6 +205,9 @@ if __name__ == "__main__":
                       certfile=args.cert, keyfile=args.key)
         if not args.tls_secure:
             mqttc.tls_insecure_set(True)
+
+    if args.mqtt_user and args.mqtt_pass:
+        mqttc.username_pw_set(username=args.mqtt_user, password=args.mqtt_pass)
 
     mqttc.connect(args.mqtt_host, args.mqtt_port, args.timeout)
 
