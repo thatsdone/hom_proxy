@@ -89,6 +89,11 @@ async def lifespan(app: FastAPI):
     config['mqtt_cert'] = mqtt_cert
     mqtt_key = os.getenv('MQTT_KEY', None)
     config['mqtt_key'] = mqtt_key
+    # MQTT authentication
+    mqtt_user = os.getenv('MQTT_USER', None)
+    config['mqtt_user'] = mqtt_user
+    mqtt_pass = os.getenv('MQTT_PASS', None)
+    config['mqtt_pass'] = mqtt_pass
 
     userdata = 'server'
     if config['mqtt_version'] == 3:
@@ -112,6 +117,10 @@ async def lifespan(app: FastAPI):
                       certfile=config['mqtt_cert'],
                       keyfile=config['mqtt_key'])
         mqttc.tls_insecure_set(config['mqtt_tls_insecure'])
+
+    if config['mqtt_user'] and config['mqtt_pass']:
+        mqttc.username_pw_set(username=config['mqtt_user'],
+                              password=config['mqtt_pass'])
 
     try:
         mqttc.connect(config['mqtt_host'],
