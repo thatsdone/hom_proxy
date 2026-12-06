@@ -103,6 +103,7 @@ async def lifespan(app: FastAPI):
     mqttc = mqtt.Client(client_id = 'hom_server',
                         protocol=mqttv, userdata=userdata,
                         callback_api_version=mqtt.CallbackAPIVersion.VERSION2)
+    config['mqttc'] = mqttc
     mqttc.on_message = on_message
     mqttc.on_connect = on_connect
     mqttc.on_disconnect = on_disconnect
@@ -205,10 +206,20 @@ def on_message(client, userdata, msg):
     if 'command' in message and 'device' in message:
         logger.debug(message)
         if message['command'] == 'set_status':
-            if not message['device'] in devices:
-                devices[message['device']] = {}
-            devices[message['device']]['status'] = message['status']
-            devices[message['device']]['timestamp'] = message['timestamp']
+            device = message['device']
+            if not device in devices:
+                devices[device] = {}
+            devices[device]['status'] = message['status']
+            devices[device]['timestamp'] = message['timestamp']
+            #
+            topic = f'devices/{device}/control'
+            msg = {}
+            msg['command'] = 'set_status'
+            msg['timestamp'] = time.time()
+            msg['status'] = {'ack'}
+            data = pickle.dumps(msg, protocol=pickle.HIGHEST_PROTOCOL)
+            config['mqttc'].publish(topic, data)
+
 
 def message(client, userdata, msg):
     logger.debug(f'message(): {userdata} : {msg.topic} {msg.mid} {msg.timestamp} {msg.retain} / binary-msg')

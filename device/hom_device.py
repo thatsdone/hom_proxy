@@ -62,7 +62,8 @@ def on_subscribe(client, userdata, mid, rc, props):
     logger.debug(f'{userdata} : {rc} {props}')
 
 def on_message(client, userdata, msg):
-    logger.debug(f'{userdata} : {msg.topic} {msg.mid} {msg.timestamp} {msg.retain} / {msg.payload.decode()}')
+    data = pickle.loads(msg.payload)
+    logger.debug(f'{userdata} : {msg.topic} {msg.mid} {msg.timestamp} {msg.retain} / {data}')
     
 # FIXME(thatsdone): Callback API VERSION2 should have 4th argument.
 def message(client, userdata, msg):
@@ -173,6 +174,7 @@ if __name__ == "__main__":
         hostname = args.hostname
 
     topic = f'devices/{hostname}/request'
+    topic_control = f'devices/{hostname}/control'
 
     logger.info(f'Using... mqtt_host: {args.mqtt_host} mqtt_port: {args.mqtt_port} mqtt_version: {args.mqtt_version} topic: {topic} qos: {args.qos}')
 
@@ -213,6 +215,7 @@ if __name__ == "__main__":
 
     logger.debug(f'Subscribing to {topic}')
     mqttc.subscribe(topic, args.qos)
+    mqttc.subscribe(topic_control, args.qos)
 
     rest_th = threading.Thread(target=restapi.run_api_server,
                                args=(args.admin_bind, args.admin_port, ))
