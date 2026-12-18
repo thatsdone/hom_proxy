@@ -67,10 +67,14 @@ async def passthrough(request: Request, proxy_path: str = ''):
                 return Response(
                     status_code = status.HTTP_502_BAD_GATEWAY
                 )
-
+            orig_headers = pending_requests[request_id]['response'].headers
+            orig_headers.pop('content-length', None)
+            orig_headers.pop('Content-Length', None)
+            orig_headers.pop('content-encoding', None)
+            orig_headers.pop('Content-Encoding', None)
             return Response(
                 status_code=pending_requests[request_id]['response'].status_code,
-                headers=pending_requests[request_id]['response'].headers,
+                headers=orig_headers,
                 content=pending_requests[request_id]['response'].text
             )
         except Exception:
